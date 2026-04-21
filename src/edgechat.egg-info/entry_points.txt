@@ -1,4 +1,0 @@
-[console_scripts]
-edgechat-eval = edgechat.eval.cli:main
-edgechat-serve = edgechat.server.cli:main
-edgechat-train = edgechat.training.cli:main
