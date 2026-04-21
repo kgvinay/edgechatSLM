@@ -1,0 +1,17 @@
+host: "0.0.0.0"
+port: 8000
+
+model:
+  model_path: null
+  tokenizer_path: null
+
+vllm:
+  gpu_memory_utilization: 0.90
+  max_model_len: 4096
+  max_num_seqs: 256
+  enable_prefix_caching: true
+  swap_space: 4
+
+api:
+  api_key: null
+  allowed_origins: ["*"]

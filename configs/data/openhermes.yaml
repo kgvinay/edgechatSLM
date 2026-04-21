@@ -1,0 +1,15 @@
+dataset:
+  name: openhermes-2.5
+  source: teknium/OpenHermes-2.5
+  split: train
+  format: chatml
+
+processing:
+  max_samples: null
+  train_test_split: 0.95
+  seed: 42
+  num_shards: 8
+
+output:
+  cache_dir: data/cache
+  output_dir: data/processed

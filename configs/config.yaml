@@ -1,0 +1,6 @@
+defaults:
+  - model: 1.5b_instruct
+  - training: default
+  - serving: default
+  - data: openhermes
+  - observability: default

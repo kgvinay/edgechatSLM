@@ -1,0 +1,28 @@
+method: full
+
+hyperparameters:
+  learning_rate: 5.0e-5
+  weight_decay: 0.01
+  warmup_steps: 100
+  max_steps: 1000
+  lr_scheduler_type: cosine
+  gradient_accumulation_steps: 4
+  per_device_train_batch_size: 4
+  per_device_eval_batch_size: 4
+
+checkpointing:
+  save_steps: 200
+  save_total_limit: 3
+  output_dir: runs/${method}
+
+evaluation:
+  eval_steps: 200
+  eval_strategy: steps
+
+precision:
+  fp16: false
+  bf16: true
+
+logging:
+  log_steps: 10
+  report_to: mlflow

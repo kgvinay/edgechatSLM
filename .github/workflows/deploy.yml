@@ -1,0 +1,67 @@
+name: Deploy
+
+on:
+  workflow_dispatch:
+    inputs:
+      model_version:
+        description: "Model version to deploy (e.g., '1' or 'latest')"
+        required: true
+        default: "latest"
+      environment:
+        description: "Target environment"
+        required: true
+        default: "staging"
+        type: choice
+        options:
+          - staging
+          - production
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: ${{ github.event.inputs.environment }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+
+      - name: Install dependencies
+        run: pip install -e ".[dev]"
+
+      - name: Set up MLflow
+        env:
+          MLFLOW_TRACKING_URI: ${{ secrets.MLFLOW_TRACKING_URI }}
+        run: echo "MLflow configured"
+
+      - name: Validate model version
+        env:
+          MLFLOW_TRACKING_URI: ${{ secrets.MLFLOW_TRACKING_URI }}
+        run: |
+          python -c "
+          import mlflow
+          mlflow.set_tracking_uri('$MLFLOW_TRACKING_URI')
+          model = mlflow.registered_model.get_latest_versions('edgechat-1.5b-instruct')
+          print(f'Deploying model version: ${{ github.event.inputs.model_version }}')
+          "
+
+      - name: Build Docker image
+        run: docker build -t edgechat-slm:${{ github.event.inputs.model_version }} .
+
+      - name: Deploy to environment
+        env:
+          DEPLOY_ENV: ${{ github.event.inputs.environment }}
+        run: |
+          echo "Deploying to $DEPLOY_ENV"
+          echo "Model version: ${{ github.event.inputs.model_version }}"
+
+      - name: Run smoke tests
+        run: |
+          python -c "
+          import requests
+          import time
+          time.sleep(10)
+          resp = requests.get('http://localhost:8000/health')
+          assert resp.status_code == 200, 'Health check failed'
+          print('Smoke test passed')
+          "

@@ -1,0 +1,13 @@
+logging:
+  level: INFO
+  format: json
+  output: stdout
+
+tracing:
+  enabled: true
+  otlp_endpoint: "http://localhost:4317"
+  service_name: edgechat-slm
+
+metrics:
+  enabled: true
+  port: 9090
